@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kasir & Stok Obat</title>
+    <style>
+        /* CSS Tetap Sama */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1e88e5 0%, #0d47a1 100%);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            background-color: white;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #555;
+        }
+        
+        .tab:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .tab.active {
+            background-color: #1e88e5;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            color: #0d47a1;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+        
+        .search-container {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+            background-color: #f8fcff;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #1e88e5;
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.2);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .product-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-category {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-bottom-left-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .product-price {
+            font-size: 1.3rem;
+            color: #1e88e5;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .product-stock {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .product-expiry {
+            color: #f57c00;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            background-color: #f0f7ff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e88e5;
+        }
+        
+        .qty-btn:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin: 0 10px;
+            font-weight: 600;
+        }
+        
+        .add-to-cart {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-size: 1rem;
+        }
+        
+        .add-to-cart:hover {
+            background-color: #388e3c;
+        }
+        
+        .add-to-cart:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .cart-container {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e3f2fd;
+        }
+        
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .cart-table th, .cart-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .cart-table th {
+            background-color: #f8fcff;
+            font-weight: 600;
+            color: #0d47a1;
+        }
+        
+        .cart-table tr:hover {
+            background-color: #f8fcff;
+        }
+        
+        .remove-item {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .remove-item:hover {
+            background-color: #d32f2f;
+        }
+        
+        .cart-total {
+            text-align: right;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e88e5;
+            margin-bottom: 25px;
+        }
+        
+        .checkout-btn {
+            padding: 14px 30px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            float: right;
+            transition: background-color 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            background-color: #0d47a1;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #f8fcff;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #1e88e5;
+            box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.2);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .login-btn:hover {
+            background-color: #0d47a1;
+        }
+        
+        .error-message {
+            color: #d32f2f;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .stock-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .add-product-btn, .logout-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+        
+        .add-product-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .add-product-btn:hover {
+            background-color: #388e3c;
+        }
+        
+        .logout-btn {
+            background-color: #ff4444;
+            color: white;
+        }
+        
+        .logout-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .stock-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        .stock-table th, .stock-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .stock-table th {
+            background-color: #f8fcff;
+            font-weight: 600;
+            color: #0d47a1;
+        }
+        
+        .stock-table tr:hover {
+            background-color: #f8fcff;
+        }
+        
+        .edit-btn, .history-btn, .delete-btn {
+            padding: 6px 12px;
+            margin-right: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .edit-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .edit-btn:hover {
+            background-color: #e0a800;
+        }
+        
+        .history-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .history-btn:hover {
+            background-color: #545b62;
+        }
+        
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: #0d47a1;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e3f2fd;
+        }
+        
+        .close-modal {
+            float: right;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            line-height: 1;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        
+        .btn-cancel, .btn-save, .btn-delete {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-cancel {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-save {
+            background-color: #1e88e5;
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background-color: #0d47a1;
+        }
+        
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .history-table th, .history-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+        }
+        
+        .history-table th {
+            background-color: #f8fcff;
+            font-weight: 600;
+            color: #0d47a1;
+        }
+        
+        .history-table .old-stock {
+            color: #d32f2f;
+            font-weight: 500;
+        }
+        
+        .history-table .new-stock {
+            color: #388e3c;
+            font-weight: 500;
+        }
+        
+        .history-table .decrease {
+            color: #d32f2f;
+            font-weight: 600;
+        }
+        
+        .history-table .increase {
+            color: #388e3c;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+            
+            .stock-actions {
+                flex-direction: column;
+            }
+            
+            .stock-actions button {
+                width: 100%;
+            }
+            
+            .cart-table, .stock-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .checkout-btn {
+                width: 100%;
+                float: none;
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1001;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .success { background-color: #4CAF50; }
+        .error { background-color: #d32f2f; }
+        .info { background-color: #1e88e5; }
+        .warning { background-color: #f57c00; }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .filter-container {
+            margin-bottom: 20px;
+        }
+        
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: white;
+            font-size: 1rem;
+            color: #333;
+        }
+        
+        .stock-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-adequate {
+            background-color: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .status-warning {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .status-low {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistem Kasir & Stok Obat</h1>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="tab active" data-tab="cashier">Kasir Obat</div>
+            <div class="tab" data-tab="stock">Stok Obat</div>
+        </div>
+        
+        <!-- Halaman Kasir -->
+        <div id="cashier" class="tab-content active">
+            <h2 class="page-title">Kasir Obat</h2>
+            
+            <div class="search-container">
+                <input type="text" id="search-product" class="search-box" placeholder="Cari obat berdasarkan nama atau kategori...">
+            </div>
+            
+            <div class="filter-container">
+                <select id="category-filter" class="filter-select">
+                    <option value="">Semua Kategori</option>
+                    <option value="Analgesik">Analgesik</option>
+                    <option value="Antibiotik">Antibiotik</option>
+                    <option value="Antihipertensi">Antihipertensi</option>
+                    <option value="Vitamin">Vitamin</option>
+                    <option value="Antidiabetik">Antidiabetik</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+            
+            <div class="products-grid" id="products-container">
+                <!-- Produk obat akan dimuat di sini -->
+            </div>
+            
+            <div class="cart-container">
+                <h3>Resep Obat</h3>
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Obat</th>
+                            <th>Harga</th>
+                            <th>Jumlah</th>
+                            <th>Subtotal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-items">
+                        <!-- Item keranjang akan dimuat di sini -->
+                    </tbody>
+                </table>
+                
+                <div class="cart-total">
+                    Total: Rp <span id="cart-total">0</span>
+                </div>
+                
+                <button id="checkout" class="checkout-btn">Proses Transaksi</button>
+                <div style="clear: both;"></div>
+            </div>
+        </div>
+        
+        <!-- Halaman Stok (Login) -->
+        <div id="stock-login" class="tab-content">
+            <h2 class="page-title">Login Admin Stok Obat</h2>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Masukkan username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Masukkan password">
+                </div>
+                
+                <button id="login-btn" class="login-btn">Login</button>
+                
+                <div id="login-error" class="error-message">
+                    Username atau password salah!
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center; color: #666; font-size: 0.9rem;">
+                    <!-- <p>Gunakan username: <strong>admin</strong> dan password: <strong>admin123</strong></p> -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Halaman Stok (Setelah Login) -->
+        <div id="stock-manage" class="tab-content" style="display: none;">
+            <h2 class="page-title">Manajemen Stok Obat</h2>
+            
+            <div class="stock-actions">
+                <button id="add-product" class="add-product-btn">+ Tambah Obat Baru</button>
+                <button id="logout" class="logout-btn">Logout</button>
+            </div>
+            
+            <table class="stock-table">
+                <thead>
+                    <tr>
+                        <th>Nama Obat</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok Tersedia</th>
+                        <th>Status</th>
+                        <th>Kadaluarsa</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="stock-items">
+                    <!-- Data stok obat akan dimuat di sini -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Modal untuk tambah/edit obat -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title" id="modal-title">Tambah Obat Baru</h3>
+            
+            <form id="product-form">
+                <div class="form-group">
+                    <label for="product-name">Nama Obat</label>
+                    <input type="text" id="product-name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-category">Kategori Obat</label>
+                    <select id="product-category" class="form-control" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="Analgesik">Analgesik</option>
+                        <option value="Antibiotik">Antibiotik</option>
+                        <option value="Antihipertensi">Antihipertensi</option>
+                        <option value="Vitamin">Vitamin</option>
+                        <option value="Antidiabetik">Antidiabetik</option>
+                        <option value="Lainnya">Lainnya</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-price">Harga (Rp)</label>
+                    <input type="number" id="product-price" class="form-control" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-stock">Stok Awal</label>
+                    <input type="number" id="product-stock" class="form-control" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-expiry">Tanggal Kadaluarsa</label>
+                    <input type="date" id="product-expiry" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="product-minimum">Stok Minimum</label>
+                    <input type="number" id="product-minimum" class="form-control" min="1" value="10">
+                </div>
+                
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel">Batal</button>
+                    <button type="submit" class="btn-save">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal untuk riwayat stok -->
+    <div id="history-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title">Riwayat Perubahan Stok Obat</h3>
+            <p id="history-product-name" style="margin-bottom: 15px; font-weight: 500;"></p>
+            
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Stok Sebelum</th>
+                        <th>Stok Sesudah</th>
+                        <th>Perubahan</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody id="history-items">
+                    <!-- Riwayat akan dimuat di sini -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Modal konfirmasi hapus -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3 class="modal-title">Konfirmasi Hapus Obat</h3>
+            <p id="delete-confirm-text" style="margin-bottom: 20px;">Apakah Anda yakin ingin menghapus obat ini?</p>
+            
+            <div class="modal-buttons">
+                <button type="button" class="btn-cancel">Batal</button>
+                <button type="button" class="btn-delete">Hapus</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2023 Sistem Kasir & Stok Obat Terdistribusi</p>
+    </footer>
+
+    <script>
+        // Data awal untuk obat-obatan
+        const initialMedicines = [
+            { 
+                id: 1, 
+                name: "Paracetamol 500mg", 
+                category: "Analgesik",
+                price: 15000, 
+                stock: 50,
+                expiry: "2024-12-31",
+                minimumStock: 10
+            },
+            { 
+                id: 2, 
+                name: "Amoxicillin 500mg", 
+                category: "Antibiotik",
+                price: 25000, 
+                stock: 30,
+                expiry: "2024-09-30",
+                minimumStock: 15
+            },
+            { 
+                id: 3, 
+                name: "Vitamin C 500mg", 
+                category: "Vitamin",
+                price: 18000, 
+                stock: 45,
+                expiry: "2025-03-31",
+                minimumStock: 10
+            },
+            { 
+                id: 4, 
+                name: "Metformin 500mg", 
+                category: "Antidiabetik",
+                price: 32000, 
+                stock: 25,
+                expiry: "2024-11-30",
+                minimumStock: 8
+            },
+            { 
+                id: 5, 
+                name: "Lisinopril 10mg", 
+                category: "Antihipertensi",
+                price: 28000, 
+                stock: 18,
+                expiry: "2024-10-31",
+                minimumStock: 5
+            }
+        ];
+
+        // State aplikasi
+        let medicines = [];
+        let cart = [];
+        let stockHistory = [];
+        let isAdminLoggedIn = false;
+        let currentMedicineId = null;
+        let medicineToDeleteId = null;
+
+        // DOM Elements
+        const cashierTab = document.querySelector('[data-tab="cashier"]');
+        const stockTab = document.querySelector('[data-tab="stock"]');
+        const cashierContent = document.getElementById('cashier');
+        const stockLoginContent = document.getElementById('stock-login');
+        const stockManageContent = document.getElementById('stock-manage');
+        const productsContainer = document.getElementById('products-container');
+        const searchProduct = document.getElementById('search-product');
+        const categoryFilter = document.getElementById('category-filter');
+        const cartItems = document.getElementById('cart-items');
+        const cartTotal = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const loginError = document.getElementById('login-error');
+        const logoutBtn = document.getElementById('logout');
+        const addProductBtn = document.getElementById('add-product');
+        const stockItems = document.getElementById('stock-items');
+        const productModal = document.getElementById('product-modal');
+        const historyModal = document.getElementById('history-modal');
+        const deleteModal = document.getElementById('delete-modal');
+        const deleteConfirmText = document.getElementById('delete-confirm-text');
+        const closeModalBtns = document.querySelectorAll('.close-modal');
+        const cancelBtns = document.querySelectorAll('.btn-cancel');
+        const deleteBtn = document.querySelector('.btn-delete');
+        const productForm = document.getElementById('product-form');
+        const historyItems = document.getElementById('history-items');
+        const historyProductName = document.getElementById('history-product-name');
+
+        // Inisialisasi data
+        function initializeData() {
+            console.log("🔄 Menginisialisasi sistem...");
+            
+            // Load dari localStorage
+            const savedMedicines = localStorage.getItem('medicines');
+            const savedCart = localStorage.getItem('cart');
+            const savedHistory = localStorage.getItem('stockHistory');
+            const savedAdminStatus = localStorage.getItem('isAdminLoggedIn');
+            
+            if (savedMedicines) {
+                medicines = JSON.parse(savedMedicines);
+                console.log("✅ Data obat dimuat:", medicines.length, "item");
+            } else {
+                medicines = [...initialMedicines];
+                saveMedicines();
+                console.log("✅ Data obat diinisialisasi");
+            }
+            
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                console.log("✅ Keranjang dimuat:", cart.length, "item");
+            }
+            
+            if (savedHistory) {
+                stockHistory = JSON.parse(savedHistory);
+            }
+            
+            if (savedAdminStatus) {
+                isAdminLoggedIn = JSON.parse(savedAdminStatus);
+            }
+            
+            // Render data awal
+            renderMedicines();
+            renderCart();
+            
+            if (isAdminLoggedIn) {
+                stockLoginContent.style.display = 'none';
+                stockManageContent.style.display = 'block';
+                renderStock();
+            }
+            
+            console.log("🚀 Sistem siap digunakan!");
+        }
+
+        // Simpan data ke localStorage
+        function saveMedicines() {
+            localStorage.setItem('medicines', JSON.stringify(medicines));
+        }
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        function saveHistory() {
+            localStorage.setItem('stockHistory', JSON.stringify(stockHistory));
+        }
+
+        function saveAdminStatus() {
+            localStorage.setItem('isAdminLoggedIn', JSON.stringify(isAdminLoggedIn));
+        }
+
+        // Tampilkan notifikasi
+        function showNotification(message, type) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+            console.log(`📢 ${message}`);
+        }
+
+        // Format tanggal
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        // Cek status stok
+        function getStockStatus(stock, minimumStock) {
+            if (stock <= 0) {
+                return { text: 'Habis', class: 'status-low' };
+            } else if (stock <= minimumStock) {
+                return { text: 'Rendah', class: 'status-warning' };
+            } else {
+                return { text: 'Aman', class: 'status-adequate' };
+            }
+        }
+
+        // Render daftar obat
+        function renderMedicines(filter = '', category = '') {
+            console.log("🔄 Merender daftar obat...");
+            productsContainer.innerHTML = '';
+            
+            let filteredMedicines = medicines.filter(medicine => {
+                const matchesSearch = medicine.name.toLowerCase().includes(filter.toLowerCase()) ||
+                                     medicine.category.toLowerCase().includes(filter.toLowerCase());
+                const matchesCategory = !category || medicine.category === category;
+                return matchesSearch && matchesCategory;
+            });
+            
+            if (filteredMedicines.length === 0) {
+                productsContainer.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: #666;">
+                        <h3>Tidak ada obat yang ditemukan</h3>
+                        <p>Coba kata kunci pencarian yang berbeda</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredMedicines.forEach(medicine => {
+                const cartItem = cart.find(item => item.id === medicine.id);
+                const inCartQuantity = cartItem ? cartItem.quantity : 0;
+                const availableStock = medicine.stock - inCartQuantity;
+                const stockStatus = getStockStatus(availableStock, medicine.minimumStock);
+                
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-category">${medicine.category}</div>
+                    <div class="product-name">${medicine.name}</div>
+                    <div class="product-price">Rp ${medicine.price.toLocaleString()}</div>
+                    <div class="product-stock">Stok tersedia: <span class="${stockStatus.class}">${availableStock}</span></div>
+                    <div class="product-expiry">Kadaluarsa: ${formatDate(medicine.expiry)}</div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn minus" data-id="${medicine.id}">-</button>
+                        <input type="number" class="quantity-input" id="qty-${medicine.id}" value="1" min="1" max="${availableStock}">
+                        <button class="qty-btn plus" data-id="${medicine.id}">+</button>
+                    </div>
+                    <button class="add-to-cart" data-id="${medicine.id}" ${availableStock <= 0 ? 'disabled' : ''}>
+                        ${availableStock <= 0 ? 'Stok Habis' : 'Tambahkan ke Resep'}
+                    </button>
+                `;
+                
+                productsContainer.appendChild(card);
+            });
+            
+            // Attach event listeners
+            attachProductEvents();
+        }
+
+        // Attach event listeners untuk produk
+        function attachProductEvents() {
+            // Tombol minus
+            document.querySelectorAll('.qty-btn.minus').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const input = document.getElementById(`qty-${id}`);
+                    if (parseInt(input.value) > 1) {
+                        input.value = parseInt(input.value) - 1;
+                    }
+                });
+            });
+            
+            // Tombol plus
+            document.querySelectorAll('.qty-btn.plus').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const input = document.getElementById(`qty-${id}`);
+                    const medicine = medicines.find(m => m.id === id);
+                    const cartItem = cart.find(item => item.id === id);
+                    const inCartQuantity = cartItem ? cartItem.quantity : 0;
+                    const maxQty = medicine.stock - inCartQuantity;
+                    
+                    if (parseInt(input.value) < maxQty) {
+                        input.value = parseInt(input.value) + 1;
+                    }
+                });
+            });
+            
+            // Tombol tambah ke resep
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const input = document.getElementById(`qty-${id}`);
+                    const quantity = parseInt(input.value);
+                    
+                    console.log(`🔄 Menambahkan obat ID ${id}, jumlah ${quantity}`);
+                    addToCart(id, quantity);
+                });
+            });
+        }
+
+        // Tambah obat ke keranjang
+        function addToCart(medicineId, quantity) {
+            console.log(`🛒 Menambahkan ke keranjang: ID ${medicineId}, Qty ${quantity}`);
+            
+            const medicine = medicines.find(m => m.id === medicineId);
+            if (!medicine) {
+                console.log("❌ Obat tidak ditemukan");
+                showNotification('Obat tidak ditemukan!', 'error');
+                return;
+            }
+            
+            // Cek stok
+            const cartItem = cart.find(item => item.id === medicineId);
+            const inCartQuantity = cartItem ? cartItem.quantity : 0;
+            
+            if (medicine.stock < inCartQuantity + quantity) {
+                console.log("❌ Stok tidak cukup");
+                showNotification('Stok tidak cukup!', 'error');
+                return;
+            }
+            
+            // Tambah/update keranjang
+            if (cartItem) {
+                cartItem.quantity += quantity;
+                console.log(`✅ Update quantity: ${cartItem.name} menjadi ${cartItem.quantity}`);
+            } else {
+                cart.push({
+                    id: medicine.id,
+                    name: medicine.name,
+                    price: medicine.price,
+                    quantity: quantity,
+                    category: medicine.category
+                });
+                console.log(`✅ Obat baru ditambahkan: ${medicine.name}`);
+            }
+            
+            // Simpan dan render ulang
+            saveCart();
+            renderMedicines(searchProduct.value, categoryFilter.value);
+            renderCart();
+            showNotification(`${quantity} ${medicine.name} ditambahkan ke resep`, 'success');
+        }
+
+        // Render keranjang
+        function renderCart() {
+            console.log("🔄 Merender keranjang...");
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 30px; color: #666;">
+                            <h3>Resep Obat Kosong</h3>
+                            <p>Tambahkan obat ke resep dari daftar obat di atas</p>
+                        </td>
+                    </tr>
+                `;
+                cartTotal.textContent = '0';
+                checkoutBtn.disabled = true;
+                return;
+            }
+            
+            let total = 0;
+            
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name} <span style="color: #666; font-size: 0.9rem;">(${item.category})</span></td>
+                    <td>Rp ${item.price.toLocaleString()}</td>
+                    <td>${item.quantity}</td>
+                    <td>Rp ${subtotal.toLocaleString()}</td>
+                    <td><button class="remove-item" data-id="${item.id}">Hapus</button></td>
+                `;
+                
+                cartItems.appendChild(row);
+            });
+            
+            cartTotal.textContent = total.toLocaleString();
+            checkoutBtn.disabled = false;
+            
+            // Event listener untuk tombol hapus di keranjang
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    removeFromCart(id);
+                });
+            });
+        }
+
+        // Hapus dari keranjang
+        function removeFromCart(medicineId) {
+            const index = cart.findIndex(item => item.id === medicineId);
+            if (index !== -1) {
+                const removedItem = cart.splice(index, 1)[0];
+                saveCart();
+                renderMedicines();
+                renderCart();
+                showNotification(`${removedItem.name} dihapus dari resep`, 'info');
+            }
+        }
+
+        // Proses checkout
+        function checkout() {
+            if (cart.length === 0) {
+                showNotification('Keranjang kosong!', 'error');
+                return;
+            }
+            
+            if (!confirm('Proses transaksi ini? Stok obat akan dikurangi.')) {
+                return;
+            }
+            
+            const timestamp = new Date().toLocaleString('id-ID');
+            
+            cart.forEach(item => {
+                const medicine = medicines.find(m => m.id === item.id);
+                if (medicine) {
+                    const oldStock = medicine.stock;
+                    medicine.stock -= item.quantity;
+                    
+                    // Catat riwayat
+                    stockHistory.push({
+                        medicineId: medicine.id,
+                        medicineName: medicine.name,
+                        oldStock: oldStock,
+                        newStock: medicine.stock,
+                        change: -item.quantity,
+                        timestamp: timestamp,
+                        description: `Penjualan melalui kasir (${item.quantity} ${medicine.name})`
+                    });
+                }
+            });
+            
+            cart = [];
+            
+            saveMedicines();
+            saveCart();
+            saveHistory();
+            
+            renderMedicines();
+            renderCart();
+            
+            showNotification('Transaksi berhasil diproses!', 'success');
+        }
+
+        // Render stok untuk admin
+        function renderStock() {
+            if (!isAdminLoggedIn) return;
+            
+            console.log("🔄 Merender halaman stok...");
+            stockItems.innerHTML = '';
+            
+            if (medicines.length === 0) {
+                stockItems.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 30px; color: #666;">
+                            <h3>Tidak ada data obat</h3>
+                            <p>Tambahkan obat baru dengan menekan tombol "Tambah Obat Baru"</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            medicines.forEach(medicine => {
+                const stockStatus = getStockStatus(medicine.stock, medicine.minimumStock);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${medicine.name}</td>
+                    <td>${medicine.category}</td>
+                    <td>Rp ${medicine.price.toLocaleString()}</td>
+                    <td>${medicine.stock}</td>
+                    <td><span class="stock-status ${stockStatus.class}">${stockStatus.text}</span></td>
+                    <td>${formatDate(medicine.expiry)}</td>
+                    <td>
+                        <button class="edit-btn" data-id="${medicine.id}">Edit</button>
+                        <button class="history-btn" data-id="${medicine.id}">Riwayat</button>
+                        <button class="delete-btn" data-id="${medicine.id}">Hapus</button>
+                    </td>
+                `;
+                stockItems.appendChild(row);
+            });
+            
+            // Attach event listeners untuk tombol di stok
+            attachStockEvents();
+        }
+
+        // Attach event listeners untuk halaman stok
+        function attachStockEvents() {
+            console.log("🔗 Menambahkan event listeners untuk halaman stok...");
+            
+            // Tombol Edit
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    console.log(`✏️ Tombol Edit diklik untuk ID: ${id}`);
+                    openEditMedicineModal(id);
+                });
+            });
+            
+            // Tombol Riwayat
+            document.querySelectorAll('.history-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    console.log(`📊 Tombol Riwayat diklik untuk ID: ${id}`);
+                    openHistoryModal(id);
+                });
+            });
+            
+            // Tombol Hapus
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    console.log(`🗑️ Tombol Hapus diklik untuk ID: ${id}`);
+                    openDeleteModal(id);
+                });
+            });
+        }
+
+        // Buka modal edit obat
+        function openEditMedicineModal(medicineId) {
+            const medicine = medicines.find(m => m.id === medicineId);
+            if (!medicine) {
+                showNotification('Obat tidak ditemukan!', 'error');
+                return;
+            }
+            
+            currentMedicineId = medicineId;
+            document.getElementById('modal-title').textContent = 'Edit Obat';
+            document.getElementById('product-name').value = medicine.name;
+            document.getElementById('product-category').value = medicine.category;
+            document.getElementById('product-price').value = medicine.price;
+            document.getElementById('product-stock').value = medicine.stock;
+            document.getElementById('product-expiry').value = medicine.expiry;
+            document.getElementById('product-minimum').value = medicine.minimumStock;
+            
+            productModal.style.display = 'flex';
+            console.log(`📝 Modal edit dibuka untuk: ${medicine.name}`);
+        }
+
+        // Buka modal riwayat stok
+        function openHistoryModal(medicineId) {
+            const medicine = medicines.find(m => m.id === medicineId);
+            if (!medicine) {
+                showNotification('Obat tidak ditemukan!', 'error');
+                return;
+            }
+            
+            historyProductName.textContent = `Riwayat stok untuk: ${medicine.name}`;
+            historyItems.innerHTML = '';
+            
+            // Filter riwayat untuk obat ini
+            const medicineHistory = stockHistory.filter(h => h.medicineId === medicineId);
+            
+            if (medicineHistory.length === 0) {
+                historyItems.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: #666;">
+                            Tidak ada riwayat perubahan stok untuk obat ini
+                        </td>
+                    </tr>
+                `;
+            } else {
+                medicineHistory.forEach(history => {
+                    const changeClass = history.change < 0 ? 'decrease' : 'increase';
+                    const changeSign = history.change > 0 ? '+' : '';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${history.timestamp}</td>
+                        <td class="old-stock">${history.oldStock}</td>
+                        <td class="new-stock">${history.newStock}</td>
+                        <td class="${changeClass}">${changeSign}${history.change}</td>
+                        <td>${history.description}</td>
+                    `;
+                    historyItems.appendChild(row);
+                });
+            }
+            
+            historyModal.style.display = 'flex';
+            console.log(`📊 Modal riwayat dibuka untuk: ${medicine.name}`);
+        }
+
+        // Buka modal konfirmasi hapus
+        function openDeleteModal(medicineId) {
+            const medicine = medicines.find(m => m.id === medicineId);
+            if (!medicine) {
+                showNotification('Obat tidak ditemukan!', 'error');
+                return;
+            }
+            
+            medicineToDeleteId = medicineId;
+            deleteConfirmText.textContent = `Apakah Anda yakin ingin menghapus obat "${medicine.name}"? Data yang dihapus tidak dapat dikembalikan.`;
+            deleteModal.style.display = 'flex';
+            console.log(`🗑️ Modal hapus dibuka untuk: ${medicine.name}`);
+        }
+
+        // Hapus obat
+        function deleteMedicine(medicineId) {
+            const index = medicines.findIndex(m => m.id === medicineId);
+            if (index !== -1) {
+                const deletedMedicine = medicines[index];
+                
+                // Catat riwayat penghapusan
+                const timestamp = new Date().toLocaleString('id-ID');
+                stockHistory.push({
+                    medicineId: medicineId,
+                    medicineName: deletedMedicine.name,
+                    oldStock: deletedMedicine.stock,
+                    newStock: 0,
+                    change: -deletedMedicine.stock,
+                    timestamp: timestamp,
+                    description: 'Obat dihapus dari sistem'
+                });
+                
+                // Hapus dari array
+                medicines.splice(index, 1);
+                
+                // Hapus juga dari keranjang jika ada
+                const cartIndex = cart.findIndex(item => item.id === medicineId);
+                if (cartIndex !== -1) {
+                    cart.splice(cartIndex, 1);
+                    saveCart();
+                }
+                
+                // Simpan perubahan
+                saveMedicines();
+                saveHistory();
+                
+                // Render ulang
+                renderMedicines();
+                renderCart();
+                renderStock();
+                
+                showNotification(`Obat "${deletedMedicine.name}" berhasil dihapus`, 'success');
+                console.log(`✅ Obat dihapus: ${deletedMedicine.name}`);
+            }
+        }
+
+        // Event Listeners utama
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("📄 DOM Loaded");
+            initializeData();
+            
+            // Tab navigation
+            cashierTab.addEventListener('click', function() {
+                cashierTab.classList.add('active');
+                stockTab.classList.remove('active');
+                cashierContent.classList.add('active');
+                stockLoginContent.classList.remove('active');
+                stockManageContent.style.display = 'none';
+            });
+            
+            stockTab.addEventListener('click', function() {
+                if (!isAdminLoggedIn) {
+                    stockTab.classList.add('active');
+                    cashierTab.classList.remove('active');
+                    cashierContent.classList.remove('active');
+                    stockLoginContent.classList.add('active');
+                    stockManageContent.style.display = 'none';
+                } else {
+                    stockTab.classList.add('active');
+                    cashierTab.classList.remove('active');
+                    cashierContent.classList.remove('active');
+                    stockLoginContent.style.display = 'none';
+                    stockManageContent.style.display = 'block';
+                    stockManageContent.classList.add('active');
+                    renderStock();
+                }
+            });
+            
+            // Pencarian
+            searchProduct.addEventListener('input', function() {
+                renderMedicines(this.value, categoryFilter.value);
+            });
+            
+            categoryFilter.addEventListener('change', function() {
+                renderMedicines(searchProduct.value, this.value);
+            });
+            
+            // Checkout
+            checkoutBtn.addEventListener('click', checkout);
+            
+            // Login
+            loginBtn.addEventListener('click', function() {
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value.trim();
+                
+                if (username === 'admin' && password === 'admin123') {
+                    isAdminLoggedIn = true;
+                    saveAdminStatus();
+                    
+                    stockLoginContent.style.display = 'none';
+                    stockManageContent.style.display = 'block';
+                    stockManageContent.classList.add('active');
+                    
+                    stockTab.classList.add('active');
+                    cashierTab.classList.remove('active');
+                    cashierContent.classList.remove('active');
+                    
+                    renderStock();
+                    
+                    usernameInput.value = '';
+                    passwordInput.value = '';
+                    loginError.style.display = 'none';
+                    
+                    showNotification('Login berhasil!', 'success');
+                } else {
+                    loginError.style.display = 'block';
+                    showNotification('Login gagal!', 'error');
+                }
+            });
+            
+            // Logout
+            logoutBtn.addEventListener('click', function() {
+                isAdminLoggedIn = false;
+                saveAdminStatus();
+                
+                stockManageContent.style.display = 'none';
+                stockLoginContent.style.display = 'block';
+                
+                cashierTab.classList.add('active');
+                stockTab.classList.remove('active');
+                cashierContent.classList.add('active');
+                stockLoginContent.classList.add('active');
+                
+                showNotification('Logout berhasil!', 'info');
+            });
+            
+            // Tambah obat baru
+            addProductBtn.addEventListener('click', function() {
+                currentMedicineId = null;
+                document.getElementById('modal-title').textContent = 'Tambah Obat Baru';
+                document.getElementById('product-name').value = '';
+                document.getElementById('product-category').value = '';
+                document.getElementById('product-price').value = '';
+                document.getElementById('product-stock').value = '';
+                
+                // Set tanggal default (1 tahun dari sekarang)
+                const nextYear = new Date();
+                nextYear.setFullYear(nextYear.getFullYear() + 1);
+                document.getElementById('product-expiry').value = nextYear.toISOString().split('T')[0];
+                
+                document.getElementById('product-minimum').value = '10';
+                productModal.style.display = 'flex';
+            });
+            
+            // Tutup modal
+            closeModalBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    productModal.style.display = 'none';
+                    historyModal.style.display = 'none';
+                    deleteModal.style.display = 'none';
+                });
+            });
+            
+            // Batal modal
+            cancelBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    productModal.style.display = 'none';
+                    historyModal.style.display = 'none';
+                    deleteModal.style.display = 'none';
+                });
+            });
+            
+            // Tombol hapus di modal konfirmasi
+            deleteBtn.addEventListener('click', function() {
+                if (medicineToDeleteId) {
+                    deleteMedicine(medicineToDeleteId);
+                    deleteModal.style.display = 'none';
+                    medicineToDeleteId = null;
+                }
+            });
+            
+            // Form obat
+            productForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('product-name').value.trim();
+                const category = document.getElementById('product-category').value;
+                const price = parseInt(document.getElementById('product-price').value);
+                const stock = parseInt(document.getElementById('product-stock').value);
+                const expiry = document.getElementById('product-expiry').value;
+                const minimumStock = parseInt(document.getElementById('product-minimum').value);
+                
+                if (currentMedicineId) {
+                    // Edit obat yang ada
+                    const index = medicines.findIndex(m => m.id === currentMedicineId);
+                    if (index !== -1) {
+                        const oldStock = medicines[index].stock;
+                        
+                        // Catat riwayat jika stok berubah
+                        if (oldStock !== stock) {
+                            const timestamp = new Date().toLocaleString('id-ID');
+                            stockHistory.push({
+                                medicineId: currentMedicineId,
+                                medicineName: name,
+                                oldStock: oldStock,
+                                newStock: stock,
+                                change: stock - oldStock,
+                                timestamp: timestamp,
+                                description: 'Perubahan stok manual'
+                            });
+                            saveHistory();
+                        }
+                        
+                        medicines[index] = {
+                            ...medicines[index],
+                            name, category, price, stock, expiry, minimumStock
+                        };
+                        showNotification('Obat berhasil diperbarui!', 'success');
+                        console.log(`✏️ Obat diperbarui: ${name}`);
+                    }
+                } else {
+                    // Tambah obat baru
+                    const newId = medicines.length > 0 ? Math.max(...medicines.map(m => m.id)) + 1 : 1;
+                    medicines.push({
+                        id: newId,
+                        name, category, price, stock, expiry, minimumStock
+                    });
+                    showNotification('Obat berhasil ditambahkan!', 'success');
+                    console.log(`➕ Obat baru ditambahkan: ${name}`);
+                }
+                
+                saveMedicines();
+                renderMedicines();
+                renderStock();
+                productModal.style.display = 'none';
+            });
+            
+            // Tutup modal saat klik di luar
+            window.addEventListener('click', function(e) {
+                if (e.target === productModal) productModal.style.display = 'none';
+                if (e.target === historyModal) historyModal.style.display = 'none';
+                if (e.target === deleteModal) deleteModal.style.display = 'none';
+            });
+            
+            console.log("✅ Semua event listeners terpasang");
+        });
+    </script>
+</body>
+</html>
